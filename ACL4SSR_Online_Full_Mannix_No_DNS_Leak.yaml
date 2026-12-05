@@ -1,0 +1,363 @@
+# ACL4SSR Mihomo (Clash Meta) 原生 YAML 分流配置 - Mannix Full (No DNS Leak)
+# 兼容 MiSub 远程 .yaml 模板本地注入 与 Mihomo / Clash Verge Rev / Mihomo Party
+# 注意：各策略组名称空格后包含零宽连字符 \u200d 用于防止与节点重名，修改组名请保留
+
+mixed-port: 7890
+allow-lan: false
+bind-address: 127.0.0.1
+mode: rule
+log-level: info
+ipv6: false
+external-controller: 127.0.0.1:9090
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: strict
+global-client-fingerprint: chrome
+geodata-mode: true
+geo-auto-update: true
+geo-update-interval: 24
+sniffer:
+  enable: true
+  sniff:
+    HTTP:
+      ports:
+      - 80
+      - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+      - 443
+      - 8443
+    QUIC:
+      ports:
+      - 443
+      - 8443
+  skip-domain:
+  - Mijia Cloud
+  - +.push.apple.com
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+  - '*.lan'
+  - '*.local'
+  - localhost
+  - '*.arpa'
+  - geosite:private
+  - geosite:category-ntp
+  - +.msftconnecttest.com
+  - +.msftncsi.com
+  use-hosts: true
+  use-system-hosts: true
+  respect-rules: true
+  default-nameserver: &id001
+  - 223.5.5.5
+  - 119.29.29.29
+  proxy-server-nameserver: *id001
+  direct-nameserver: *id001
+  direct-nameserver-follow-policy: true
+  nameserver: &id002
+  - https://1.1.1.1/dns-query#✈️ ‍选择节点
+  - https://8.8.8.8/dns-query#✈️ ‍选择节点
+  nameserver-policy:
+    geosite:private: *id001
+    geosite:cn: *id001
+    geosite:geolocation-!cn: *id002
+proxies: []
+proxy-groups:
+- name: ✈️ ‍选择节点
+  type: select
+  proxies:
+  - ⚡ ‍低延迟
+  - 👆🏻 ‍指定
+  - 🇨🇳 ‍中国
+  - 🇭🇰 ‍香港
+  - 🇺🇸 ‍美国
+  - 🇬🇧 ‍英国
+  - 🇸🇬 ‍新加坡
+  - 🇯🇵 ‍日本
+  - 🎏 ‍其他
+  - 👆🏻🇨🇳 ‍中国
+  - 👆🏻🇭🇰 ‍香港
+  - 👆🏻🇺🇸 ‍美国
+  - 👆🏻🇬🇧 ‍英国
+  - 👆🏻🇸🇬 ‍新加坡
+  - 👆🏻🇯🇵 ‍日本
+  - 👆🏻🎏 ‍其他
+  - DIRECT
+  - REJECT
+- name: ⚡ ‍低延迟
+  type: url-test
+  include-all: true
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)
+  url: https://i.ytimg.com/generate_204
+  interval: 30
+  tolerance: 100
+- name: 👆🏻 ‍指定
+  type: select
+  include-all: true
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)
+- name: 🇨🇳 ‍中国
+  type: url-test
+  include-all: true
+  filter: (?i:🇨🇳|🇭🇰|🇹🇼|🇲🇴|中国|中國|香港|台湾|台灣|澳门|澳門|深港|沪港|穗港|广港|京港|杭港|台北|臺北|新北|新竹|彰化|高雄|深圳|北京|上海|广州|廣州|Hong ?Kong|Hong_Kong|Taiwan|TaiWan|Macau|China|HiNet|CHT|HGC|HKBN|PCCW|HKT|(^|[^a-zA-Z0-9])(CN|CHN|HK|HKG|TW|TWN|MO|MAC)($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+  url: https://i.ytimg.com/generate_204
+  interval: 15
+  tolerance: 100
+- name: 🇭🇰 ‍香港
+  type: url-test
+  include-all: true
+  filter: (?i:🇭🇰|香港|港|Hong ?Kong|Hong_Kong|HKG|HGC|HKBN|PCCW|HKT|(^|[^a-zA-Z0-9])HK($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+  url: https://i.ytimg.com/generate_204
+  interval: 15
+  tolerance: 100
+- name: 🇺🇸 ‍美国
+  type: url-test
+  include-all: true
+  filter: (🇺🇸|🇺🇲|美国|美國|洛杉矶|洛杉磯|圣何塞|聖何塞|圣荷西|硅谷|波特兰|波特蘭|西雅图|西雅圖|芝加哥|纽约|紐約|达拉斯|達拉斯|凤凰城|鳳凰城|菲尼克斯|俄勒冈|俄勒岡|费利蒙|弗里蒙特|拉斯维加斯|华盛顿|華盛頓|旧金山|舊金山|亚特兰大|亞特蘭大|迈阿密|邁阿密|丹佛|阿什本|纽瓦克|(?i:United ?States|America|Los ?Angeles|San ?Jose|Silicon ?Valley|Seattle|Chicago|New ?York|Dallas|Phoenix|Oregon|Fremont|Las ?Vegas|Washington|Portland|San ?Francisco|Atlanta|Miami|Denver|Ashburn|Newark)|(^|[^a-zA-Z0-9])((?i:USA?|UMI?)|LA)($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]|(?i:La ?Paz)
+  url: https://i.ytimg.com/generate_204
+  interval: 15
+  tolerance: 300
+- name: 🇬🇧 ‍英国
+  type: url-test
+  include-all: true
+  filter: (?i:🇬🇧|英国|英國|英格兰|英格蘭|伦敦|倫敦|曼彻斯特|加的夫|伯克郡|United ?Kingdom|England|London|Manchester|Cardiff|(^|[^a-zA-Z0-9])(UK|GBR)($|[^a-zA-Z0-9])|(^|[^a-zA-Z0-9\d])GB($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+  url: https://i.ytimg.com/generate_204
+  interval: 15
+  tolerance: 100
+- name: 🇸🇬 ‍新加坡
+  type: url-test
+  include-all: true
+  filter: (?i:🇸🇬|新加坡|狮城|獅城|[中京沪滬申广廣深莞苏蘇杭厦廈海光川]新|Singapore|(^|[^a-zA-Z0-9])SGP?($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+  url: https://i.ytimg.com/generate_204
+  interval: 15
+  tolerance: 100
+- name: 🇯🇵 ‍日本
+  type: url-test
+  include-all: true
+  filter: (?i:🇯🇵|日本|东京|東京|大阪|埼玉|名古屋|福冈|福岡|泉日|沪日|深日|广日|京日|Japan|Tokyo|Osaka|Saitama|Nagoya|Fukuoka|(^|[^a-zA-Z0-9])JPN?($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+  url: https://i.ytimg.com/generate_204
+  interval: 15
+  tolerance: 100
+- name: 🎏 ‍其他
+  type: url-test
+  include-all: true
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|(?i:🇨🇳|🇭🇰|🇹🇼|🇲🇴|中国|中國|香港|台湾|台灣|澳门|澳門|深港|沪港|穗港|广港|京港|杭港|台北|臺北|新北|新竹|彰化|高雄|深圳|北京|上海|广州|廣州|Hong ?Kong|Hong_Kong|Taiwan|TaiWan|Macau|China|HiNet|CHT|HGC|HKBN|PCCW|HKT|(^|[^a-zA-Z0-9])(CN|CHN|HK|HKG|TW|TWN|MO|MAC)($|[^a-zA-Z0-9]))|(🇺🇸|🇺🇲|美国|美國|洛杉矶|洛杉磯|圣何塞|聖何塞|圣荷西|硅谷|波特兰|波特蘭|西雅图|西雅圖|芝加哥|纽约|紐約|达拉斯|達拉斯|凤凰城|鳳凰城|菲尼克斯|俄勒冈|俄勒岡|费利蒙|弗里蒙特|拉斯维加斯|华盛顿|華盛頓|旧金山|舊金山|亚特兰大|亞特蘭大|迈阿密|邁阿密|丹佛|阿什本|纽瓦克|(?i:United ?States|America|Los ?Angeles|San ?Jose|Silicon ?Valley|Seattle|Chicago|New ?York|Dallas|Phoenix|Oregon|Fremont|Las ?Vegas|Washington|Portland|San ?Francisco|Atlanta|Miami|Denver|Ashburn|Newark)|(^|[^a-zA-Z0-9])((?i:USA?|UMI?)|LA)($|[^a-zA-Z0-9]))|(?i:🇬🇧|英国|英國|英格兰|英格蘭|伦敦|倫敦|曼彻斯特|加的夫|伯克郡|United ?Kingdom|England|London|Manchester|Cardiff|(^|[^a-zA-Z0-9])(UK|GBR)($|[^a-zA-Z0-9])|(^|[^a-zA-Z0-9\d])GB($|[^a-zA-Z0-9]))|(?i:🇸🇬|新加坡|狮城|獅城|[中京沪滬申广廣深莞苏蘇杭厦廈海光川]新|Singapore|(^|[^a-zA-Z0-9])SGP?($|[^a-zA-Z0-9]))|(?i:🇯🇵|日本|东京|東京|大阪|埼玉|名古屋|福冈|福岡|泉日|沪日|深日|广日|京日|Japan|Tokyo|Osaka|Saitama|Nagoya|Fukuoka|(^|[^a-zA-Z0-9])JPN?($|[^a-zA-Z0-9]))
+  url: https://i.ytimg.com/generate_204
+  interval: 30
+  tolerance: 100
+- name: 👆🏻🇨🇳 ‍中国
+  type: select
+  include-all: true
+  filter: (?i:🇨🇳|🇭🇰|🇹🇼|🇲🇴|中国|中國|香港|台湾|台灣|澳门|澳門|深港|沪港|穗港|广港|京港|杭港|台北|臺北|新北|新竹|彰化|高雄|深圳|北京|上海|广州|廣州|Hong ?Kong|Hong_Kong|Taiwan|TaiWan|Macau|China|HiNet|CHT|HGC|HKBN|PCCW|HKT|(^|[^a-zA-Z0-9])(CN|CHN|HK|HKG|TW|TWN|MO|MAC)($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+- name: 👆🏻🇭🇰 ‍香港
+  type: select
+  include-all: true
+  filter: (?i:🇭🇰|香港|港|Hong ?Kong|Hong_Kong|HKG|HGC|HKBN|PCCW|HKT|(^|[^a-zA-Z0-9])HK($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+- name: 👆🏻🇺🇸 ‍美国
+  type: select
+  include-all: true
+  filter: (🇺🇸|🇺🇲|美国|美國|洛杉矶|洛杉磯|圣何塞|聖何塞|圣荷西|硅谷|波特兰|波特蘭|西雅图|西雅圖|芝加哥|纽约|紐約|达拉斯|達拉斯|凤凰城|鳳凰城|菲尼克斯|俄勒冈|俄勒岡|费利蒙|弗里蒙特|拉斯维加斯|华盛顿|華盛頓|旧金山|舊金山|亚特兰大|亞特蘭大|迈阿密|邁阿密|丹佛|阿什本|纽瓦克|(?i:United ?States|America|Los ?Angeles|San ?Jose|Silicon ?Valley|Seattle|Chicago|New ?York|Dallas|Phoenix|Oregon|Fremont|Las ?Vegas|Washington|Portland|San ?Francisco|Atlanta|Miami|Denver|Ashburn|Newark)|(^|[^a-zA-Z0-9])((?i:USA?|UMI?)|LA)($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]|(?i:La ?Paz)
+- name: 👆🏻🇬🇧 ‍英国
+  type: select
+  include-all: true
+  filter: (?i:🇬🇧|英国|英國|英格兰|英格蘭|伦敦|倫敦|曼彻斯特|加的夫|伯克郡|United ?Kingdom|England|London|Manchester|Cardiff|(^|[^a-zA-Z0-9])(UK|GBR)($|[^a-zA-Z0-9])|(^|[^a-zA-Z0-9\d])GB($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+- name: 👆🏻🇸🇬 ‍新加坡
+  type: select
+  include-all: true
+  filter: (?i:🇸🇬|新加坡|狮城|獅城|[中京沪滬申广廣深莞苏蘇杭厦廈海光川]新|Singapore|(^|[^a-zA-Z0-9])SGP?($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+- name: 👆🏻🇯🇵 ‍日本
+  type: select
+  include-all: true
+  filter: (?i:🇯🇵|日本|东京|東京|大阪|埼玉|名古屋|福冈|福岡|泉日|沪日|深日|广日|京日|Japan|Tokyo|Osaka|Saitama|Nagoya|Fukuoka|(^|[^a-zA-Z0-9])JPN?($|[^a-zA-Z0-9]))
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|中[轉转]
+- name: 👆🏻🎏 ‍其他
+  type: select
+  include-all: true
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)|(?i:🇨🇳|🇭🇰|🇹🇼|🇲🇴|中国|中國|香港|台湾|台灣|澳门|澳門|深港|沪港|穗港|广港|京港|杭港|台北|臺北|新北|新竹|彰化|高雄|深圳|北京|上海|广州|廣州|Hong ?Kong|Hong_Kong|Taiwan|TaiWan|Macau|China|HiNet|CHT|HGC|HKBN|PCCW|HKT|(^|[^a-zA-Z0-9])(CN|CHN|HK|HKG|TW|TWN|MO|MAC)($|[^a-zA-Z0-9]))|(🇺🇸|🇺🇲|美国|美國|洛杉矶|洛杉磯|圣何塞|聖何塞|圣荷西|硅谷|波特兰|波特蘭|西雅图|西雅圖|芝加哥|纽约|紐約|达拉斯|達拉斯|凤凰城|鳳凰城|菲尼克斯|俄勒冈|俄勒岡|费利蒙|弗里蒙特|拉斯维加斯|华盛顿|華盛頓|旧金山|舊金山|亚特兰大|亞特蘭大|迈阿密|邁阿密|丹佛|阿什本|纽瓦克|(?i:United ?States|America|Los ?Angeles|San ?Jose|Silicon ?Valley|Seattle|Chicago|New ?York|Dallas|Phoenix|Oregon|Fremont|Las ?Vegas|Washington|Portland|San ?Francisco|Atlanta|Miami|Denver|Ashburn|Newark)|(^|[^a-zA-Z0-9])((?i:USA?|UMI?)|LA)($|[^a-zA-Z0-9]))|(?i:🇬🇧|英国|英國|英格兰|英格蘭|伦敦|倫敦|曼彻斯特|加的夫|伯克郡|United ?Kingdom|England|London|Manchester|Cardiff|(^|[^a-zA-Z0-9])(UK|GBR)($|[^a-zA-Z0-9])|(^|[^a-zA-Z0-9\d])GB($|[^a-zA-Z0-9]))|(?i:🇸🇬|新加坡|狮城|獅城|[中京沪滬申广廣深莞苏蘇杭厦廈海光川]新|Singapore|(^|[^a-zA-Z0-9])SGP?($|[^a-zA-Z0-9]))|(?i:🇯🇵|日本|东京|東京|大阪|埼玉|名古屋|福冈|福岡|泉日|沪日|深日|广日|京日|Japan|Tokyo|Osaka|Saitama|Nagoya|Fukuoka|(^|[^a-zA-Z0-9])JPN?($|[^a-zA-Z0-9]))
+- name: 🛩️ ‍墙内
+  type: select
+  proxies:
+  - DIRECT
+  - REJECT
+  - ✈️ ‍选择节点
+- name: 💩 ‍广告
+  type: select
+  proxies:
+  - REJECT
+  - 🛩️ ‍墙内
+  - ✈️ ‍选择节点
+- name: 📺 ‍B站
+  type: select
+  proxies:
+  - 🛩️ ‍墙内
+  - 🇨🇳 ‍中国
+  - 🇭🇰 ‍香港
+  - 🇺🇸 ‍美国
+  - 🇬🇧 ‍英国
+  - 🇸🇬 ‍新加坡
+  - 🇯🇵 ‍日本
+  - ✈️ ‍选择节点
+  - 👆🏻🇨🇳 ‍中国
+  - 👆🏻🇭🇰 ‍香港
+  - 👆🏻 ‍指定
+- name: 🤖 ‍AI
+  type: select
+  proxies:
+  - 🇺🇸 ‍美国
+  - 🇬🇧 ‍英国
+  - 🇸🇬 ‍新加坡
+  - 🇯🇵 ‍日本
+  - 🎏 ‍其他
+  - ✈️ ‍选择节点
+  - 👆🏻🇺🇸 ‍美国
+  - 👆🏻🇬🇧 ‍英国
+  - 👆🏻🇸🇬 ‍新加坡
+  - 👆🏻🇯🇵 ‍日本
+  - 👆🏻🎏 ‍其他
+  - 👆🏻 ‍指定
+  - 🛩️ ‍墙内
+- name: 🌐 ‍未知站点
+  type: select
+  proxies:
+  - ✈️ ‍选择节点
+  - 🛩️ ‍墙内
+  - 💩 ‍广告
+rule-providers:
+  LocalAreaNetwork:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/LocalAreaNetwork.list
+    path: ./ruleset/LocalAreaNetwork.list
+    interval: 86400
+  ChinaOnly:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/zsokami/ACL4SSR/main/ChinaOnly.list
+    path: ./ruleset/ChinaOnly.list
+    interval: 86400
+  UnBan1:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/zsokami/ACL4SSR/main/UnBan1.list
+    path: ./ruleset/UnBan1.list
+    interval: 86400
+  UnBan:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/UnBan.list
+    path: ./ruleset/UnBan.list
+    interval: 86400
+  BanProgramAD1:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/zsokami/ACL4SSR/main/BanProgramAD1.list
+    path: ./ruleset/BanProgramAD1.list
+    interval: 86400
+  BanAD:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanAD.list
+    path: ./ruleset/BanAD.list
+    interval: 86400
+  BanProgramAD:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanProgramAD.list
+    path: ./ruleset/BanProgramAD.list
+    interval: 86400
+  GoogleCN_zsokami:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/zsokami/ACL4SSR/main/GoogleCN.list
+    path: ./ruleset/GoogleCN_zsokami.list
+    interval: 86400
+  SteamCN:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/SteamCN.list
+    path: ./ruleset/SteamCN.list
+    interval: 86400
+  BilibiliHMT:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/BilibiliHMT.list
+    path: ./ruleset/BilibiliHMT.list
+    interval: 86400
+  Bilibili:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Bilibili.list
+    path: ./ruleset/Bilibili.list
+    interval: 86400
+  AI:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list
+    path: ./ruleset/AI.list
+    interval: 86400
+  ProxyGFWlist:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyGFWlist.list
+    path: ./ruleset/ProxyGFWlist.list
+    interval: 86400
+  ChinaDomain:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list
+    path: ./ruleset/ChinaDomain.list
+    interval: 86400
+  ChinaCompanyIp:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaCompanyIp.list
+    path: ./ruleset/ChinaCompanyIp.list
+    interval: 86400
+rules:
+- RULE-SET,LocalAreaNetwork,DIRECT
+- RULE-SET,ChinaOnly,DIRECT
+- RULE-SET,UnBan1,🛩️ ‍墙内
+- RULE-SET,UnBan,🛩️ ‍墙内
+- RULE-SET,BanProgramAD1,💩 ‍广告
+- RULE-SET,BanAD,💩 ‍广告
+- RULE-SET,BanProgramAD,💩 ‍广告
+- RULE-SET,GoogleCN_zsokami,🛩️ ‍墙内
+- RULE-SET,SteamCN,🛩️ ‍墙内
+- RULE-SET,BilibiliHMT,📺 ‍B站
+- RULE-SET,Bilibili,📺 ‍B站
+- RULE-SET,AI,🤖 ‍AI
+- RULE-SET,ProxyGFWlist,✈️ ‍选择节点
+- RULE-SET,ChinaDomain,🛩️ ‍墙内
+- RULE-SET,ChinaCompanyIp,🛩️ ‍墙内
+- GEOIP,CN,🛩️ ‍墙内,no-resolve
+- MATCH,🌐 ‍未知站点

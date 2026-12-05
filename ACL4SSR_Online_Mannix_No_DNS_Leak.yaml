@@ -1,0 +1,242 @@
+# ACL4SSR Mihomo (Clash Meta) 原生 YAML 分流配置 - Mannix Mini (No DNS Leak)
+# 兼容 MiSub 远程 .yaml 模板本地注入 与 Mihomo / Clash Verge Rev / Mihomo Party
+# 注意：各策略组名称空格后包含零宽连字符 \u200d 用于防止与节点重名，修改组名请保留
+
+mixed-port: 7890
+allow-lan: false
+bind-address: 127.0.0.1
+mode: rule
+log-level: info
+ipv6: false
+external-controller: 127.0.0.1:9090
+unified-delay: true
+tcp-concurrent: true
+find-process-mode: strict
+global-client-fingerprint: chrome
+geodata-mode: true
+geo-auto-update: true
+geo-update-interval: 24
+sniffer:
+  enable: true
+  sniff:
+    HTTP:
+      ports:
+      - 80
+      - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+      - 443
+      - 8443
+    QUIC:
+      ports:
+      - 443
+      - 8443
+  skip-domain:
+  - Mijia Cloud
+  - +.push.apple.com
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+  - '*.lan'
+  - '*.local'
+  - localhost
+  - '*.arpa'
+  - geosite:private
+  - geosite:category-ntp
+  - +.msftconnecttest.com
+  - +.msftncsi.com
+  use-hosts: true
+  use-system-hosts: true
+  respect-rules: true
+  default-nameserver: &id001
+  - 223.5.5.5
+  - 119.29.29.29
+  proxy-server-nameserver: *id001
+  direct-nameserver: *id001
+  direct-nameserver-follow-policy: true
+  nameserver: &id002
+  - https://1.1.1.1/dns-query#✈️ ‍选择节点
+  - https://8.8.8.8/dns-query#✈️ ‍选择节点
+  nameserver-policy:
+    geosite:private: *id001
+    geosite:cn: *id001
+    geosite:geolocation-!cn: *id002
+proxies: []
+proxy-groups:
+- name: ✈️ ‍选择节点
+  type: select
+  proxies:
+  - ⚡ ‍低延迟
+  - 👆🏻 ‍指定
+  - DIRECT
+  - REJECT
+- name: ⚡ ‍低延迟
+  type: url-test
+  include-all: true
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)
+  url: https://i.ytimg.com/generate_204
+  interval: 30
+  tolerance: 100
+- name: 👆🏻 ‍指定
+  type: select
+  include-all: true
+  exclude-filter: (?i:Data Left|Remain:|Traffic:|Expir[ey]|Reset|(\d[\d.]*\s*[MG]B[^\dA-Za-z]+|[:：]\s*)\d[\d.]*\s*GB($|[^\dA-Za-z])|剩[余餘]流量|流量：|[到过過效]期|[时時][间間]|重置|分割线|残り使用容量|残りデータ通信量|有効期限|リセット|🔰 (ID|HSD|SNI):|📝 Gói:)
+- name: 🛩️ ‍墙内
+  type: select
+  proxies:
+  - DIRECT
+  - REJECT
+  - ✈️ ‍选择节点
+- name: 💩 ‍广告
+  type: select
+  proxies:
+  - REJECT
+  - 🛩️ ‍墙内
+  - ✈️ ‍选择节点
+- name: 📺 ‍B站
+  type: select
+  proxies:
+  - 🛩️ ‍墙内
+  - ✈️ ‍选择节点
+  - 👆🏻 ‍指定
+- name: 🤖 ‍AI
+  type: select
+  proxies:
+  - ✈️ ‍选择节点
+  - 👆🏻 ‍指定
+  - 🛩️ ‍墙内
+- name: 🌐 ‍未知站点
+  type: select
+  proxies:
+  - ✈️ ‍选择节点
+  - 🛩️ ‍墙内
+  - 💩 ‍广告
+rule-providers:
+  LocalAreaNetwork:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/LocalAreaNetwork.list
+    path: ./ruleset/LocalAreaNetwork.list
+    interval: 86400
+  ChinaOnly:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/zsokami/ACL4SSR/main/ChinaOnly.list
+    path: ./ruleset/ChinaOnly.list
+    interval: 86400
+  UnBan1:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/zsokami/ACL4SSR/main/UnBan1.list
+    path: ./ruleset/UnBan1.list
+    interval: 86400
+  UnBan:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/UnBan.list
+    path: ./ruleset/UnBan.list
+    interval: 86400
+  BanProgramAD1:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/zsokami/ACL4SSR/main/BanProgramAD1.list
+    path: ./ruleset/BanProgramAD1.list
+    interval: 86400
+  BanAD:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanAD.list
+    path: ./ruleset/BanAD.list
+    interval: 86400
+  BanProgramAD:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/BanProgramAD.list
+    path: ./ruleset/BanProgramAD.list
+    interval: 86400
+  GoogleCN_zsokami:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/zsokami/ACL4SSR/main/GoogleCN.list
+    path: ./ruleset/GoogleCN_zsokami.list
+    interval: 86400
+  SteamCN:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/SteamCN.list
+    path: ./ruleset/SteamCN.list
+    interval: 86400
+  BilibiliHMT:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/BilibiliHMT.list
+    path: ./ruleset/BilibiliHMT.list
+    interval: 86400
+  Bilibili:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/Bilibili.list
+    path: ./ruleset/Bilibili.list
+    interval: 86400
+  AI:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/AI.list
+    path: ./ruleset/AI.list
+    interval: 86400
+  ProxyGFWlist:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ProxyGFWlist.list
+    path: ./ruleset/ProxyGFWlist.list
+    interval: 86400
+  ChinaDomain:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list
+    path: ./ruleset/ChinaDomain.list
+    interval: 86400
+  ChinaCompanyIp:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaCompanyIp.list
+    path: ./ruleset/ChinaCompanyIp.list
+    interval: 86400
+rules:
+- RULE-SET,LocalAreaNetwork,DIRECT
+- RULE-SET,ChinaOnly,DIRECT
+- RULE-SET,UnBan1,🛩️ ‍墙内
+- RULE-SET,UnBan,🛩️ ‍墙内
+- RULE-SET,BanProgramAD1,💩 ‍广告
+- RULE-SET,BanAD,💩 ‍广告
+- RULE-SET,BanProgramAD,💩 ‍广告
+- RULE-SET,GoogleCN_zsokami,🛩️ ‍墙内
+- RULE-SET,SteamCN,🛩️ ‍墙内
+- RULE-SET,BilibiliHMT,📺 ‍B站
+- RULE-SET,Bilibili,📺 ‍B站
+- RULE-SET,AI,🤖 ‍AI
+- RULE-SET,ProxyGFWlist,✈️ ‍选择节点
+- RULE-SET,ChinaDomain,🛩️ ‍墙内
+- RULE-SET,ChinaCompanyIp,🛩️ ‍墙内
+- GEOIP,CN,🛩️ ‍墙内,no-resolve
+- MATCH,🌐 ‍未知站点
